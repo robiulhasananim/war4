@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drone Attack Game</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .game-container {
+        background-color: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        width: 100%;
+        max-width: 900px;
+        padding: 25px;
+        text-align: center;
+    }
+
+    h1 {
+        color: #2c3e50;
+        margin-bottom: 20px;
+        font-size: 2.5rem;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .locations {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 30px;
+        gap: 20px;
+    }
+
+    .location {
+        width: 48%;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s;
+        position: relative;
+    }
+
+    .location:hover {
+        transform: translateY(-5px);
+    }
+
+    .location-header {
+        padding: 15px;
+        color: white;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+
+    .diu .location-header {
+        background: linear-gradient(to right, #3498db, #2980b9);
+    }
+
+    .city-college .location-header {
+        background: linear-gradient(to right, #2ecc71, #27ae60);
+    }
+
+    .location-image {
+        height: 200px;
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        font-weight: bold;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .diu .location-image {
+        background: linear-gradient(rgba(52, 152, 219, 0.7), rgba(41, 128, 185, 0.7)),
+        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200"><rect width="300" height="200" fill="%233498db"/><rect x="50" y="50" width="200" height="100" fill="%23fff" opacity="0.2"/><rect x="80" y="80" width="40" height="40" fill="%23fff" opacity="0.3"/><rect x="180" y="80" width="40" height="40" fill="%23fff" opacity="0.3"/></svg>');
+    }
+
+    .city-college .location-image {
+        background: linear-gradient(rgba(46, 204, 113, 0.7), rgba(39, 174, 96, 0.7)),
+        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200"><rect width="300" height="200" fill="%232ecc71"/><polygon points="150,30 220,80 220,170 80,170 80,80" fill="%23fff" opacity="0.2"/><rect x="120" y="100" width="60" height="40" fill="%23fff" opacity="0.3"/></svg>');
+    }
+
+    .buttons {
+        display: flex;
+        justify-content: space-around;
+        margin: 30px 0;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .button {
+        padding: 15px 25px;
+        font-size: 1.1rem;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        color: white;
+        font-weight: bold;
+        transition: all 0.3s;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        min-width: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .drone-btn { background: linear-gradient(to right, #3498db, #2980b9); }
+    .missile-btn { background: linear-gradient(to right, #e74c3c, #c0392b); }
+    .thutu-btn { background: linear-gradient(to right, #9b59b6, #8e44ad); }
+
+    .game-area {
+        position: relative;
+        height: 300px;
+        border: 3px dashed #7f8c8d;
+        border-radius: 10px;
+        margin-top: 20px;
+        overflow: hidden;
+        background: rgba(236, 240, 241, 0.5);
+    }
+
+    .drone, .missile, .thutu {
+        position: absolute;
+        width: 60px;
+        height: 60px;
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        display: none;
+        z-index: 10;
+    }
+
+    .drone {
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50,10 L70,30 L60,40 L70,50 L50,70 L30,50 L40,40 L30,30 Z" fill="%233498db" stroke="%232c3e50" stroke-width="2"/><circle cx="50" cy="50" r="10" fill="%23333"/><circle cx="50" cy="50" r="5" fill="%23fff"/></svg>');
+    }
+
+    .missile {
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50,10 L60,30 L70,10 L60,90 Z" fill="%23e74c3c" stroke="%232c3e50" stroke-width="2"/><rect x="55" y="15" width="10" height="20" fill="%23f1c40f"/></svg>');
+    }
+
+    .thutu {
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%239b59b6" stroke="%232c3e50" stroke-width="2"/><text x="50" y="58" font-family="Arial" font-size="35" text-anchor="middle" fill="white">T</text></svg>');
+    }
+
+    .explosion {
+        position: absolute;
+        width: 80px;
+        height: 80px;
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        display: none;
+        z-index: 5;
+    }
+
+    .flight-path {
+        position: absolute;
+        height: 3px;
+        background: rgba(0, 0, 0, 0.2);
+        transform-origin: 0 0;
+        display: none;
+        z-index: 1;
+    }
+
+    .instructions {
+        margin-top: 20px;
+        padding: 15px;
+        background-color: #ecf0f1;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        color: #2c3e50;
+    }
+
+    .instructions h3 {
+        margin-bottom: 10px;
+        color: #34495e;
+    }
+
+    @keyframes droneFly {
+        0% { transform: translate(0, 0) rotate(0deg); }
+        50% { transform: translate(calc(var(--dx)*0.5), calc(var(--dy)*0.5 - 50px)) rotate(0deg); }
+        100% { transform: translate(var(--dx), var(--dy)) rotate(0deg); }
+    }
+
+    @keyframes missileFly {
+        0% { transform: translate(0, 0) rotate(0deg); }
+        100% { transform: translate(var(--dx), var(--dy)) rotate(0deg); }
+    }
+
+    @keyframes thutuFly {
+        0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+        50% { transform: translate(calc(var(--dx)*0.5), calc(var(--dy)*0.5 - 30px)) rotate(15deg) scale(1.2); }
+        100% { transform: translate(var(--dx), var(--dy)) rotate(0deg) scale(1); }
+    }
+
+    @keyframes explosion {
+        0% { transform: scale(0.5); opacity: 1; }
+        50% { transform: scale(1.2); opacity: 0.8; }
+        100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    @keyframes fallImpact {
+        0% { transform: scale(1) translateY(0); }
+        30% { transform: scale(1.2) translateY(-10px); }
+        60% { transform: scale(0.9) translateY(10px); }
+        100% { transform: scale(1) translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+        .locations { flex-direction: column; }
+        .location { width: 100%; }
+        .buttons { flex-direction: column; align-items: center; }
+        .button { width: 100%; max-width: 300px; }
+    }
+</style>
+</head>
+<body>
+<div class="game-container">
+    <h1>Drone Attack Game</h1>
+
+    <div class="locations">
+        <div class="location diu">
+            <div class="location-header">DIU</div>
+            <div class="location-image">DIU Campus</div>
+        </div>
+
+        <div class="location city-college">
+            <div class="location-header">City College</div>
+            <div class="location-image">City College</div>
+        </div>
+    </div>
+
+    <div class="buttons">
+        <button class="button drone-btn" id="drone-btn">🚁 Drone Pathan</button>
+        <button class="button missile-btn" id="missile-btn">🚀 Misail Maren</button>
+        <button class="button thutu-btn" id="thutu-btn">💥 Thutu Maren</button>
+    </div>
+
+    <div class="game-area" id="game-area">
+        <div class="flight-path" id="flight-path"></div>
+        <div class="drone" id="drone"></div>
+        <div class="missile" id="missile"></div>
+        <div class="thutu" id="thutu"></div>
+        <div class="explosion" id="explosion"></div>
+    </div>
+
+    <div class="instructions">
+        <h3>How to Play:</h3>
+        <p>Click "Drone Pathan" to send a drone from DIU to City College</p>
+        <p>Click "Misail Maren" to send a missile from DIU to City College</p>
+        <p>Click "Thutu Maren" to send a thutu from City College to DIU</p>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const droneBtn = document.getElementById('drone-btn');
+    const missileBtn = document.getElementById('missile-btn');
+    const thutuBtn = document.getElementById('thutu-btn');
+
+    const drone = document.getElementById('drone');
+    const missile = document.getElementById('missile');
+    const thutu = document.getElementById('thutu');
+    const explosion = document.getElementById('explosion');
+    const flightPath = document.getElementById('flight-path');
+
+    const start = { x: 100, y: 200 }; // DIU
+    const end = { x: 700, y: 100 };   // City College
+
+    function createExplosion(x, y, target) {
+        explosion.style.left = x + 'px';
+        explosion.style.top = y + 'px';
+        explosion.style.display = 'block';
+        explosion.style.backgroundImage = `url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="%23e67e22"/><path d="M50,10 L55,45 L90,50 L55,55 L50,90 L45,55 L10,50 L45,45 Z" fill="%23e74c3c"/></svg>')`;
+        explosion.style.animation = 'explosion 1s forwards, fallImpact 0.6s ease-out';
+
+        const targetElement = document.querySelector(`.${target} .location-image`);
+        if (targetElement) {
+            targetElement.style.animation = 'fallImpact 0.6s ease-out';
+            setTimeout(() => targetElement.style.animation = '', 600);
+        }
+
+        setTimeout(() => explosion.style.display = 'none', 1000);
+    }
+
+    function showFlightPath(startX, startY, endX, endY) {
+        const dx = endX - startX;
+        const dy = endY - startY;
+        const len = Math.sqrt(dx * dx + dy * dy);
+        const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+        flightPath.style.width = len + 'px';
+        flightPath.style.left = startX + 'px';
+        flightPath.style.top = startY + 'px';
+        flightPath.style.transform = `rotate(${ang}deg)`;
+        flightPath.style.display = 'block';
+        setTimeout(() => flightPath.style.display = 'none', 2500);
+    }
+
+    function resetAll() {
+        [drone, missile, thutu].forEach(el => {
+            el.style.display = 'none';
+            el.style.animation = '';
+        });
+        explosion.style.display = 'none';
+        flightPath.style.display = 'none';
+    }
+
+    droneBtn.addEventListener('click', () => {
+        resetAll();
+        drone.style.left = start.x + 'px';
+        drone.style.top = start.y + 'px';
+        drone.style.display = 'block';
+        drone.style.setProperty('--dx', (end.x - start.x) + 'px');
+        drone.style.setProperty('--dy', (end.y - start.y) + 'px');
+        showFlightPath(start.x + 30, start.y + 30, end.x + 30, end.y + 30);
+        drone.style.animation = 'droneFly 2.5s forwards';
+        setTimeout(() => {
+            createExplosion(end.x, end.y, 'city-college');
+            drone.style.display = 'none';
+        }, 2500);
+    });
+
+    missileBtn.addEventListener('click', () => {
+        resetAll();
+        missile.style.left = start.x + 'px';
+        missile.style.top = start.y + 'px';
+        missile.style.display = 'block';
+        missile.style.setProperty('--dx', (end.x - start.x) + 'px');
+        missile.style.setProperty('--dy', (end.y - start.y) + 'px');
+        showFlightPath(start.x + 30, start.y + 30, end.x + 30, end.y + 30);
+        missile.style.animation = 'missileFly 1.5s forwards';
+        setTimeout(() => {
+            createExplosion(end.x, end.y, 'city-college');
+            missile.style.display = 'none';
+        }, 1500);
+    });
+
+    thutuBtn.addEventListener('click', () => {
+        resetAll();
+        thutu.style.left = end.x + 'px';
+        thutu.style.top = end.y + 'px';
+        thutu.style.display = 'block';
+        thutu.style.setProperty('--dx', (start.x - end.x) + 'px');
+        thutu.style.setProperty('--dy', (start.y - end.y) + 'px');
+        showFlightPath(end.x + 30, end.y + 30, start.x + 30, start.y + 30);
+        thutu.style.animation = 'thutuFly 2s forwards';
+        setTimeout(() => {
+            createExplosion(start.x, start.y, 'diu');
+            thutu.style.display = 'none';
+        }, 2000);
+    });
+});
+</script>
+</body>
+</html>
